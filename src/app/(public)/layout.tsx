@@ -6,6 +6,8 @@ import ContactShortcuts from '@/components/contact-shortcuts';
 import { FlowBackdrop, ScrollFx } from '@/components/decor';
 import { company, products } from '@/lib/content';
 import { resolveContact } from '@/lib/contact-info';
+import { siteGraph } from '@/lib/schema';
+import JsonLd from '@/components/json-ld';
 import './public.css';
 import './public-navigation.css';
 import './surface-refinement.css';
@@ -17,6 +19,7 @@ export default async function PublicLayout({ children }: { children: React.React
   const [info, items] = await Promise.all([company(), products()]);
   const contactInfo = resolveContact(info);
   return <div className="public-site">
+    <JsonLd data={siteGraph(contactInfo)} />
     <a href="#main" className="skip-link">Đến nội dung chính</a>
     <FlowBackdrop initial="light" />
     <ScrollFx />

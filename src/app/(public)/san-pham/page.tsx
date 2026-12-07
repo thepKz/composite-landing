@@ -1,4 +1,7 @@
 import { products } from '@/lib/content';
+import { pageMetadata } from '@/lib/seo';
+import { itemListSchema, pageGraph } from '@/lib/schema';
+import JsonLd from '@/components/json-ld';
 import { fieldFromQuery, fields, productGroups } from '@/lib/product-groups';
 import { photos } from '@/lib/product-photos';
 import { FlowSection, Pattern, Stack, StackStat } from '@/components/decor';
@@ -13,7 +16,9 @@ import '@/components/pages/pages-v4.css';
 import '../secondary-pages.css';
 import '@/components/pages/pages-v5.css';
 
-export const metadata = { title: 'Sản phẩm composite', description: 'Bảy nhóm sản phẩm composite Thành Lợi: bể biogas, bể phốt, bể cá và thủy sản, bồn hóa chất, thùng chở hải sản, thùng rác và gia công theo yêu cầu.', alternates: { canonical: '/san-pham' } };
+const seoTitle = 'Sản phẩm bể, bồn composite FRP';
+const seoDescription = 'Bảy nhóm sản phẩm composite Thành Lợi: bể biogas, bể phốt, bể cá và thủy sản, bồn hóa chất, thùng chở hải sản, thùng rác và gia công theo yêu cầu.';
+export const metadata = pageMetadata({ title: seoTitle, description: seoDescription, path: '/san-pham' });
 
 // Mô tả ngắn cho thẻ (bản trong cơ sở dữ liệu dài hơn, giữ nguyên ở trang chi tiết).
 const cardText: Record<string, string> = { 'be-nuoi-trong-thuy-san': 'Hồ cá Koi có vách lọc, bể trữ hải sản nhà hàng, bể ươm giống, bể tròn đáy phễu nuôi tôm cá.' };
@@ -35,7 +40,9 @@ export default async function Catalogue({ searchParams }: { searchParams: Promis
   });
   // Ảnh thật cho dải cuối trang, khác ảnh đầu trang.
   const strip = [photos.pickup, photos.sphere, photos.roundSite, photos.lidded, photos.bin, photos.boat, photos.stacked, photos.aerated];
+  const seoSchema = pageGraph({ path: '/san-pham', name: seoTitle, description: seoDescription, type: 'CollectionPage', crumbs: [{ name: 'Trang chủ', path: '/' }, { name: 'Sản phẩm', path: '/san-pham' }], extra: [itemListSchema(list.map(item => ({ name: item.title, path: item.href })))] });
   return <main id="main" className="public-page tp tp-catalogue tp4">
+    <JsonLd data={seoSchema} />
     <Reveal/>
     <FlowHero tone="teal" crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Sản phẩm' }]}
       title="Bảy nhóm sản phẩm làm từ composite FRP"

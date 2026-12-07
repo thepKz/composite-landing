@@ -8,7 +8,8 @@ import { postPath } from '@/lib/post-path';
 import { cache } from 'react';
 import { db } from '@/lib/db';
 import { products } from '@/lib/content';
-import { siteUrl, jsonLd } from '@/lib/seo';
+import { siteUrl, jsonLd, pageMetadata, SITE_NAME, OG_DEFAULT } from '@/lib/seo';
+import { orgId, websiteId } from '@/lib/schema';
 import { cleanDocument } from '@/lib/rich-text';
 import PostCard from '@/components/article/post-card';
 import ArticleEnhancer from '@/components/article/article-enhancer';
@@ -27,13 +28,11 @@ export async function postMetadata({ slug, kind }: Props): Promise<Metadata> {
   if (!post) return { title: 'Không tìm thấy bài viết', robots: { index: false, follow: false } };
   const title = post.seo_title || post.title;
   const description = post.seo_description || post.excerpt;
-  const images = post.cover_id ? [{ url: siteUrl(`/api/media/${post.cover_id}`), alt: post.cover_alt || post.title }] : [];
-  return {
-    title, description,
-    alternates: { canonical: postPath(post) },
-    openGraph: { type: 'article', locale: 'vi_VN', siteName: 'Thành Lợi Composite', title, description, url: siteUrl(postPath(post)), section: kindLabel(post.kind), publishedTime: new Date(post.published_at).toISOString(), modifiedTime: new Date(post.updated_at).toISOString(), images },
-    twitter: { card: images.length ? 'summary_large_image' : 'summary', title, description, images: images.map(image => image.url) },
-  };
+  const image = post.cover_id ? { url: `/api/media/${post.cover_id}`, alt: post.cover_alt || post.title } : undefined;
+  return pageMetadata({
+    title, description, path: postPath(post), image, type: 'article',
+    openGraph: { section: kindLabel(post.kind), publishedTime: new Date(post.published_at).toISOString(), modifiedTime: new Date(post.updated_at).toISOString(), authors: [SITE_NAME] },
+  });
 }
 
 function NeighbourLink({ post, direction }: { post: Neighbour; direction: 'prev' | 'next' }) {
@@ -70,7 +69,7 @@ export default async function PostDetail({ slug, kind = 'article' }: Props) {
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Article', '@id': `${url}#article`, headline: post.title, description: post.excerpt, datePublished: publishedAt.toISOString(), dateModified: updatedAt.toISOString(), inLanguage: 'vi', articleSection: kindLabel(post.kind), wordCount: wordCount(document), timeRequired: `PT${minutes}M`, author: { '@type': 'Organization', name: 'Thành Lợi Composite' }, publisher: { '@type': 'Organization', name: 'Thành Lợi Composite' }, mainEntityOfPage: { '@type': 'WebPage', '@id': url }, ...(cover ? { image: [siteUrl(cover)] } : {}) },
+      { '@type': 'Article', '@id': `${url}#article`, headline: post.title, description: post.excerpt, datePublished: publishedAt.toISOString(), dateModified: updatedAt.toISOString(), inLanguage: 'vi', articleSection: kindLabel(post.kind), wordCount: wordCount(document), timeRequired: `PT${minutes}M`, author: { '@type': 'Organization', '@id': orgId(), name: SITE_NAME, url: siteUrl('/') }, publisher: { '@type': 'Organization', '@id': orgId(), name: SITE_NAME, logo: { '@type': 'ImageObject', url: siteUrl('/images/thanh-loi-logo.png'), width: 125, height: 122 } }, mainEntityOfPage: { '@type': 'WebPage', '@id': url }, isPartOf: { '@id': websiteId() }, image: [siteUrl(cover ?? OG_DEFAULT.url)] },
       { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: siteUrl('/') },
         { '@type': 'ListItem', position: 2, name: listLabel, item: siteUrl(listPath) },

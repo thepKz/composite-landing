@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import { pageMetadata } from '@/lib/seo';
+import { pageGraph } from '@/lib/schema';
+import JsonLd from '@/components/json-ld';
 import { ArrowUpRight, Phone } from 'lucide-react';
 import { FlowSection, Pattern, Stack } from '@/components/decor';
 import PhotoFrame from '@/components/pages/photo-frame';
@@ -15,13 +18,17 @@ import '@/components/pages/pages-v4.css';
 import '../secondary-pages.css';
 import '@/components/pages/pages-v5.css';
 
-export const metadata = { title: 'Hỏi đáp về bể composite', description: 'Câu hỏi thường gặp khi mua bể composite FRP: độ bền, độ dày, sửa chữa, lắp đặt vùng đất trũng, thời gian báo giá và giao hàng.', alternates: { canonical: '/hoi-dap' } };
+const seoTitle = "Hỏi đáp về bể composite FRP";
+const seoDescription = "Câu hỏi thường gặp khi mua bể composite FRP: độ bền, độ dày, sửa chữa, lắp đặt vùng đất trũng, thời gian báo giá và giao hàng.";
+export const metadata = pageMetadata({ title: seoTitle, description: seoDescription, path: "/hoi-dap" });
+const seoSchema = pageGraph({ path: "/hoi-dap", name: seoTitle, description: seoDescription, type: "WebPage", crumbs: [{name:"Trang chủ",path:"/"}, { name: "Hỏi đáp", path: "/hoi-dap" }] });
 
 export default async function FaqPage() {
   const hotline = (await contact()).hotlines[0];
   const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(item => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) };
   const photo = photos.lidded;
   return <main id="main" className="public-page tp tp-faq-page tp4">
+    <JsonLd data={seoSchema} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}/>
     <Reveal/>
     <FlowHero tone="forest" crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Hỏi đáp' }]}

@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import { pageMetadata } from '@/lib/seo';
+import { pageGraph } from '@/lib/schema';
+import JsonLd from '@/components/json-ld';
 import { ArrowUpRight, Clock, ShieldCheck } from 'lucide-react';
 import { FlowSection, Pattern, Stack, StackStat } from '@/components/decor';
 import PhotoFrame from '@/components/pages/photo-frame';
@@ -13,7 +16,10 @@ import '@/components/pages/pages-v4.css';
 import '../secondary-pages.css';
 import '@/components/pages/pages-v5.css';
 
-export const metadata = { title: 'Hướng dẫn đặt hàng', description: 'Quy trình đặt hàng năm bước, thông tin cần cung cấp theo từng dòng sản phẩm, thời gian báo giá, giao hàng và lắp đặt.', alternates: { canonical: '/huong-dan-dat-hang' } };
+const seoTitle = "Hướng dẫn đặt bể composite";
+const seoDescription = "Quy trình đặt hàng năm bước, thông tin cần cung cấp theo từng dòng sản phẩm, thời gian báo giá, giao hàng và lắp đặt.";
+export const metadata = pageMetadata({ title: seoTitle, description: seoDescription, path: "/huong-dan-dat-hang" });
+const seoSchema = pageGraph({ path: "/huong-dan-dat-hang", name: seoTitle, description: seoDescription, type: "WebPage", crumbs: [{name:"Trang chủ",path:"/"}, { name: "Hướng dẫn đặt hàng", path: "/huong-dan-dat-hang" }] });
 
 const lines: OrderLine[] = [
   { id: 'biogas', label: 'Bể biogas', slug: 'be-biogas-composite' },
@@ -40,6 +46,7 @@ export default function OrderingGuide() {
   const hero = photos.loading;
   const truck = photos.pickup;
   return <main id="main" className="public-page tp tp-order tp4">
+    <JsonLd data={seoSchema} />
     <Reveal/>
     <FlowHero tone="forest" crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Hướng dẫn đặt hàng' }]}
       title="Từ nhu cầu sử dụng đến bảo hành qua năm bước"

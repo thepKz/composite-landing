@@ -5,6 +5,10 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Newspaper } from 'lucide-react';
 import { FlowSection, Pattern, ShapeFrame, Stack } from '@/components/decor';
 import { db } from '@/lib/db';
+import { pageMetadata } from '@/lib/seo';
+import { itemListSchema, pageGraph } from '@/lib/schema';
+import { postPath } from '@/lib/post-path';
+import JsonLd from '@/components/json-ld';
 import PostCard, { type CardPost } from '@/components/article/post-card';
 import Reveal from '@/components/article/reveal';
 import ListHero from '@/components/article/list-hero';
@@ -38,12 +42,13 @@ function newsUrl(q: string, kind: string, page = 1) {
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { q, kind, page } = filters(await searchParams);
-  return {
-    title: `${kind === 'project' ? 'Công trình thực tế' : kind === 'article' ? 'Kiến thức sản phẩm' : 'Tin tức'}${page > 1 ? ` – Trang ${page}` : ''}`,
-    description: 'Thông tin sản phẩm, hướng dẫn lựa chọn bồn bể composite và câu chuyện công trình do Thành Lợi chia sẻ.',
-    alternates: { canonical: newsUrl('', kind, page) },
-    ...(q ? { robots: { index: false, follow: true } } : {}),
-  };
+  const base = kind === 'project' ? 'Công trình bể composite thực tế' : kind === 'article' ? 'Kiến thức bể composite' : 'Tin tức và kiến thức bể composite';
+  return pageMetadata({
+    title: `${base}${page > 1 ? ` – Trang ${page}` : ''}`,
+    description: 'Kiến thức chọn bể biogas, bể phốt, bồn composite và công trình thực tế do kỹ sư Thành Lợi Composite chia sẻ.',
+    path: newsUrl('', kind, page),
+    noindex: Boolean(q),
+  });
 }
 
 export default async function News({ searchParams }: Props) {
@@ -68,7 +73,9 @@ export default async function News({ searchParams }: Props) {
   const filtered = Boolean(q || kind);
   const blank = !filtered && allTotal === 0;
 
+  const listSchema = pageGraph({ path: newsUrl('', kind, page), name: 'Tin tức và kiến thức bể composite', description: 'Kiến thức chọn bể biogas, bể phốt, bồn composite và công trình thực tế do kỹ sư Thành Lợi Composite chia sẻ.', type: 'CollectionPage', crumbs: [{ name: 'Trang chủ', path: '/' }, { name: 'Tin tức', path: '/tin-tuc' }], extra: rows.length ? [itemListSchema(rows.map(row => ({ name: row.title, path: postPath(row) })))] : [] });
   return <main id="main" className="public-page nl">
+    <JsonLd data={listSchema} />
     <ListHero id="nl-title" titleWidth="15.5em" crumb="Tin tức" title="Kiến thức về bồn bể composite, kể từ xưởng đến công trình" lead="Mỗi bài giải thích một vấn đề kỹ thuật hoặc ghi lại một công trình." />
 
     <FlowSection tone="light" top="wave" className="nl-body" decor={<Pattern kind="paper" opacity={0.9} fade="both" />}>

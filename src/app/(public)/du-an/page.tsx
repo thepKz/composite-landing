@@ -1,4 +1,7 @@
 import { isDemoMode } from '@/lib/demo-mode';
+import { pageMetadata } from '@/lib/seo';
+import { pageGraph } from '@/lib/schema';
+import JsonLd from '@/components/json-ld';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Building2, Factory, Fish, Sprout, Trash2 } from 'lucide-react';
 import { db } from '@/lib/db';
@@ -14,7 +17,10 @@ import '@/components/article/list.css';
 import './du-an.css';
 import '@/components/pages/pages-v5.css';
 
-export const metadata = { title: 'Dự án Thành Lợi Composite', description: 'Các lĩnh vực và dự án ứng dụng composite FRP do Thành Lợi thực hiện và công bố.', alternates: { canonical: '/du-an' } };
+const seoTitle = "Dự án và công trình bể composite";
+const seoDescription = "Hơn 100 công trình bể biogas, bể phốt, bể thủy sản, bồn hóa chất composite FRP của Thành Lợi tại hơn 25 tỉnh thành cho trang trại, khu dân cư, nhà máy.";
+export const metadata = pageMetadata({ title: seoTitle, description: seoDescription, path: "/du-an" });
+const seoSchema = pageGraph({ path: "/du-an", name: seoTitle, description: seoDescription, type: "CollectionPage", crumbs: [{name:"Trang chủ",path:"/"}, { name: "Dự án", path: "/du-an" }] });
 
 const fields = [
   { icon: Sprout, title: 'Chăn nuôi', text: 'Bể biogas composite đường kính 2,4 – 3,0 m cho trang trại lợn quy mô lớn.', href: '/san-pham/be-biogas-composite', link: 'Xem bể biogas' },
@@ -35,6 +41,7 @@ export default async function ProjectsPage() {
   const { rows } = isDemoMode() ? { rows: [] as Row[] } : await db.query<Row>("SELECT id,slug,title,excerpt,kind,cover_id,published_at FROM posts WHERE kind='project' AND status='published' AND published_at <= now() ORDER BY published_at DESC,id DESC");
   const [first, ...rest] = rows;
   return <main id="main" className="public-page da">
+    <JsonLd data={seoSchema} />
     <ListHero id="da-title" titleWidth="19ch" crumb="Dự án" title="Công trình đã bàn giao và vận hành ổn định"
       lead="Các dự án trải từ trang trại, khu dân cư đến cơ sở thủy sản và nhà máy."
       backdrop={{ src: heroPhoto.src, srcSet: `${heroPhoto.src} 1600w`, sizes: '100vw', position: '50% 60%', overlay: 0.82, fade: 'bottom', parallax: true }}

@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import { pageMetadata } from '@/lib/seo';
+import { pageGraph } from '@/lib/schema';
+import JsonLd from '@/components/json-ld';
 import { ArrowUpRight, BadgeCheck, ClipboardCheck, Eye, HeartHandshake, Lightbulb, Layers, Rocket, Shapes, Sparkles, ShieldCheck, Waypoints } from 'lucide-react';
 import { facts, metrics } from '@/lib/site-facts';
 import { photos } from '@/lib/product-photos';
@@ -13,11 +16,10 @@ import '@/components/pages/pages-v4.css';
 import '../secondary-pages.css';
 import '@/components/pages/pages-v5.css';
 
-export const metadata = {
-  title: 'Giới thiệu Thành Lợi Composite',
-  description: 'Thành Lợi Composite sản xuất bể biogas, bể phốt, bể thủy sản và bồn bể composite FRP tại Phú Thọ từ năm 2010.',
-  alternates: { canonical: '/gioi-thieu' },
-};
+const seoTitle = "Giới thiệu nhà máy composite FRP Phú Thọ";
+const seoDescription = "Thành Lợi Composite sản xuất bể biogas, bể phốt, bể thủy sản, bồn hóa chất composite FRP tại Phú Thọ từ 2010. Vật liệu chính phẩm, thử kín trước khi xuất xưởng.";
+export const metadata = pageMetadata({ title: seoTitle, description: seoDescription, path: "/gioi-thieu" });
+const seoSchema = pageGraph({ path: "/gioi-thieu", name: seoTitle, description: seoDescription, type: "AboutPage", crumbs: [{name:"Trang chủ",path:"/"}, { name: "Giới thiệu", path: "/gioi-thieu" }] });
 
 // Nhãn số liệu rút gọn cho vừa cột, không đổi nghĩa so với site-facts.
 const metricLabel: Record<string, string> = { '100+': 'Công trình, trang trại bàn giao, vận hành ổn định', '25+': 'Khách hàng, đại lý, trang trại, nhà máy toàn quốc' };
@@ -65,6 +67,7 @@ export default function AboutPage() {
   const shop = photos.roundInstall;
   const shopSmall = photos.stacked;
   return <main id="main" className="public-page tp tp-about tp4">
+    <JsonLd data={seoSchema} />
     <Reveal/>
     <FlowHero tone="forest" crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Giới thiệu' }]}
       title="Không nứt như bê tông, không gỉ như kim loại"

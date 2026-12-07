@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import { pageMetadata } from '@/lib/seo';
+import { pageGraph } from '@/lib/schema';
+import JsonLd from '@/components/json-ld';
 import { ArrowUpRight, Cookie, ListChecks, ShieldCheck, UserRoundCheck } from 'lucide-react';
 import { FlowSection, Pattern, Stack } from '@/components/decor';
 import FlowHero from '@/components/pages/flow-hero';
@@ -9,7 +12,10 @@ import '@/components/pages/pages-v4.css';
 import '../secondary-pages.css';
 import '@/components/pages/pages-v5.css';
 
-export const metadata = { title: 'Chính sách bảo mật', description: 'Thành Lợi dùng họ tên, số điện thoại và nhu cầu sản phẩm trong biểu mẫu để liên hệ tư vấn. Biểu mẫu không đăng công khai thông tin của quý khách.', alternates: { canonical: '/chinh-sach-bao-mat' } };
+const seoTitle = "Chính sách bảo mật";
+const seoDescription = "Thành Lợi dùng họ tên, số điện thoại và nhu cầu sản phẩm trong biểu mẫu để liên hệ tư vấn. Biểu mẫu không đăng công khai thông tin của quý khách.";
+export const metadata = pageMetadata({ title: seoTitle, description: seoDescription, path: "/chinh-sach-bao-mat" });
+const seoSchema = pageGraph({ path: "/chinh-sach-bao-mat", name: seoTitle, description: seoDescription, type: "WebPage", crumbs: [{name:"Trang chủ",path:"/"}, { name: "Chính sách bảo mật", path: "/chinh-sach-bao-mat" }] });
 
 const sections = [
   { id: 'thu-thap', icon: ListChecks, title: 'Thông tin thu thập', text: 'Họ tên, số điện thoại và nhu cầu sản phẩm quý khách điền trong biểu mẫu, để liên hệ tư vấn.' },
@@ -20,6 +26,7 @@ const sections = [
 
 export default function Privacy() {
   return <main id="main" className="public-page tp tp-privacy tp4">
+    <JsonLd data={seoSchema} />
     <Reveal/>
     <FlowHero tone="forest" crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Chính sách bảo mật' }]}
       title="Biểu mẫu chỉ dùng thông tin để liên hệ tư vấn"

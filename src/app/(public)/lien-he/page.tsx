@@ -1,4 +1,7 @@
 import { isDemoMode } from '@/lib/demo-mode';
+import { pageMetadata } from '@/lib/seo';
+import { pageGraph } from '@/lib/schema';
+import JsonLd from '@/components/json-ld';
 import Link from 'next/link';
 import { Building2, Clock, Hash, Mail, MapPin, MessageCircle, Phone, ArrowUpRight } from 'lucide-react';
 import InquiryForm from '@/components/inquiry-form';
@@ -15,11 +18,10 @@ import '@/components/pages/pages-v4.css';
 import '../secondary-pages.css';
 import '@/components/pages/pages-v5.css';
 
-export const metadata = {
-  title: 'Liên hệ tư vấn và báo giá',
-  description: 'Gửi quy mô chăn nuôi, số người dùng hoặc kích thước bể. Kỹ sư Thành Lợi Composite tư vấn dung tích và báo giá trong 15 – 60 phút.',
-  alternates: { canonical: '/lien-he' },
-};
+const seoTitle = "Liên hệ, báo giá bể composite";
+const seoDescription = "Gửi quy mô chăn nuôi, số người dùng hoặc kích thước bể. Kỹ sư Thành Lợi Composite tư vấn dung tích và báo giá trong 15 – 60 phút.";
+export const metadata = pageMetadata({ title: seoTitle, description: seoDescription, path: "/lien-he" });
+const seoSchema = pageGraph({ path: "/lien-he", name: seoTitle, description: seoDescription, type: "ContactPage", crumbs: [{name:"Trang chủ",path:"/"}, { name: "Liên hệ", path: "/lien-he" }] });
 
 export default async function ContactPage() {
   const info = await company();
@@ -34,6 +36,7 @@ export default async function ContactPage() {
     </div>
   </div>;
   return <main id="main" className="public-page tp tp-contact tp4">
+    <JsonLd data={seoSchema} />
     <Reveal/>
     <FlowHero tone="forest" crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Liên hệ' }]}
       title="Kỹ sư Thành Lợi báo giá trong 15 – 60 phút"

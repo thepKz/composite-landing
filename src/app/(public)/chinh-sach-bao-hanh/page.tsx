@@ -1,4 +1,7 @@
 import { FileText, Ruler, Wrench, ScrollText } from 'lucide-react';
+import { pageMetadata } from '@/lib/seo';
+import { pageGraph } from '@/lib/schema';
+import JsonLd from '@/components/json-ld';
 import { FlowSection, Pattern, Stack, StackStat } from '@/components/decor';
 import PhotoFrame from '@/components/pages/photo-frame';
 import FlowHero from '@/components/pages/flow-hero';
@@ -10,7 +13,10 @@ import '@/components/pages/pages-v4.css';
 import '../secondary-pages.css';
 import '@/components/pages/pages-v5.css';
 
-export const metadata = { title: 'Chính sách bảo hành', description: 'Bảo hành đến 10 năm tùy dòng sản phẩm composite Thành Lợi. Độ dày, loại nhựa, trọng lượng ghi trong hợp đồng, bể va đập có thể sửa chữa tại chỗ.', alternates: { canonical: '/chinh-sach-bao-hanh' } };
+const seoTitle = "Chính sách bảo hành bể composite";
+const seoDescription = "Bảo hành đến 10 năm tùy dòng sản phẩm composite Thành Lợi. Độ dày, loại nhựa, trọng lượng ghi trong hợp đồng, bể va đập có thể sửa chữa tại chỗ.";
+export const metadata = pageMetadata({ title: seoTitle, description: seoDescription, path: "/chinh-sach-bao-hanh" });
+const seoSchema = pageGraph({ path: "/chinh-sach-bao-hanh", name: seoTitle, description: seoDescription, type: "WebPage", crumbs: [{name:"Trang chủ",path:"/"}, { name: "Chính sách bảo hành", path: "/chinh-sach-bao-hanh" }] });
 
 const points = [
   { icon: FileText, title: 'Thông số ghi trong hợp đồng', text: 'Độ dày thành bồn, chủng loại nhựa và trọng lượng tiêu chuẩn đều ghi rõ trong hợp đồng.' },
@@ -22,6 +28,7 @@ const points = [
 export default function WarrantyPage() {
   const photo = photos.rectWorkshop;
   return <main id="main" className="public-page tp tp-warranty tp4">
+    <JsonLd data={seoSchema} />
     <Reveal/>
     <FlowHero tone="teal" crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Chính sách bảo hành' }]}
       title="Bảo hành đến 10 năm tùy dòng sản phẩm"

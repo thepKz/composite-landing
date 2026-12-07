@@ -4,7 +4,10 @@ import { notFound } from 'next/navigation';
 import { Phone, Boxes, Droplets, Funnel, Move, FlaskConical, Truck, Wind, Wrench, Recycle, ShieldCheck, Ruler, Layers, Zap, Shapes, CircleCheck, type LucideIcon } from 'lucide-react';
 import { contact, products, productMediaPhotos } from '@/lib/content';
 import { mergePhotos } from '@/lib/product-media';
-import { siteUrl, jsonLd } from '@/lib/seo';
+import type { Metadata } from 'next';
+import { siteUrl, jsonLd, pageMetadata } from '@/lib/seo';
+import { orgId, pageGraph } from '@/lib/schema';
+import JsonLd from '@/components/json-ld';
 import { facts, faqs } from '@/lib/site-facts';
 import InquiryForm from '@/components/inquiry-form';
 import ProductPhotoGallery from '@/components/product-photo-gallery';
@@ -28,10 +31,18 @@ import './product-detail.css';
 import '@/components/pages/pages-v5.css';
 
 type Props = { params: Promise<{ slug: string }> };
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = (await products()).find(p => p.slug === slug);
-  return { title: p?.name ?? 'Sản phẩm', description: p?.description, alternates: { canonical: `/san-pham/${slug}` } };
+  if (!p) return { title: 'Sản phẩm', robots: { index: false, follow: false } };
+  // Ảnh chia sẻ là ảnh đứng đầu trên trang: ảnh admin sắp xếp trước, rồi ảnh tĩnh đúng sản phẩm, rồi ảnh đại diện cũ.
+  const added = await productMediaPhotos(p.id);
+  // Ảnh tĩnh dọc (3:4) bị mạng xã hội cắt giữa mất sản phẩm, nên chỉ dùng ảnh ngang; còn lại rơi về ảnh thương hiệu mặc định.
+  const own = productPhotos[slug]?.find(photo => photo.width / photo.height >= 1.2);
+  const image = added.length ? { url: `/api/media/${added[0].id}`, alt: added[0].alt.trim() || p.name }
+    : own ? { url: own.src, width: own.width, height: own.height, alt: own.alt }
+    : p.cover_id ? { url: `/api/media/${p.cover_id}`, alt: p.name } : undefined;
+  return pageMetadata({ title: `${p.name} – báo giá 15–60 phút`, description: p.description, path: `/san-pham/${slug}`, image });
 }
 
 const icons: Record<Feature['icon'], LucideIcon> = { shape: Shapes, seal: ShieldCheck, bolt: Zap, layers: Layers, drop: Droplets, funnel: Funnel, move: Move, flask: FlaskConical, truck: Truck, wind: Wind, tool: Wrench, recycle: Recycle, shield: ShieldCheck, ruler: Ruler };
@@ -69,7 +80,20 @@ export default async function ProductPage({ params }: Props) {
     ? [{ label: 'Sản phẩm', href: '/san-pham' }, { label: group.name, href: `/san-pham/${group.slug}` }, { label: product.name }]
     : [{ label: 'Sản phẩm', href: '/san-pham' }, { label: product.name }];
 
-  const schema = { '@context': 'https://schema.org', '@type': 'Product', name: product.name, description: product.description, brand: { '@type': 'Brand', name: facts.shortName }, url: siteUrl(`/san-pham/${slug}`), ...(image ? { image: siteUrl(image.src) } : {}) };
+  // Chỉ khai điều có thật: không giá, không đánh giá sao. Thông số lấy từ chính bảng thông số trên trang.
+  const productUrl = siteUrl(`/san-pham/${slug}`);
+  const schema = pageGraph({
+    path: `/san-pham/${slug}`, name: product.name, description: product.description,
+    crumbs: [{ name: 'Trang chủ', path: '/' }, ...crumbs.map(crumb => ({ name: crumb.label, path: crumb.href ?? `/san-pham/${slug}` }))],
+    image: image?.src,
+    extra: [{
+      '@type': 'Product', '@id': `${productUrl}#product`, name: product.name, description: product.description, url: productUrl, category: product.category,
+      brand: { '@type': 'Brand', name: facts.shortName }, manufacturer: { '@id': orgId() }, material: 'Composite FRP',
+      mainEntityOfPage: { '@id': `${productUrl}#webpage` },
+      ...(photos.length ? { image: photos.slice(0, 6).map(photo => siteUrl(photo.src)) } : {}),
+      ...(product.specifications.length ? { additionalProperty: product.specifications.map(spec => ({ '@type': 'PropertyValue', name: spec.label, value: spec.value })) } : {}),
+    }],
+  });
   const faqSchema = faqItems.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqItems.map(item => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) } : null;
   const specs = product.specifications.slice(0, 4);
   // Nhãn đứng cạnh con số đã có đơn vị thì bỏ (nhãn còn trong mã cho trình đọc màn hình). Dung tích và đường kính liền nhau gộp một dòng.
@@ -87,7 +111,7 @@ export default async function ProductPage({ params }: Props) {
   const plainStat = shortStat(product.specifications[0]?.value.split(':')[0]) ?? '';
 
   return <main id="main" className="public-page tp tp-product tp4">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}/>
+    <JsonLd data={schema}/>
     {faqSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema) }}/>}
     <Reveal/>
     <ScaleProvider table={table} productName={product.name}>

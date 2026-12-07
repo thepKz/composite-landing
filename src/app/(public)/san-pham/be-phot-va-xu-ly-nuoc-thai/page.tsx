@@ -9,6 +9,9 @@ import FaqList from '@/components/pages/faq-list';
 import { Drawing } from '@/components/pages/product-tile';
 import { ScaleChips, ScaleProvider, ScaleTableView } from '@/components/pages/scale-picker';
 import { products } from '@/lib/content';
+import { pageMetadata } from '@/lib/seo';
+import { itemListSchema, pageGraph } from '@/lib/schema';
+import JsonLd from '@/components/json-ld';
 import { faqs } from '@/lib/site-facts';
 import { productGuidance } from '@/lib/product-guidance';
 import '@/components/pages/pages.css';
@@ -17,14 +20,19 @@ import '../../secondary-pages.css';
 import '../[slug]/product-detail.css';
 import '@/components/pages/pages-v5.css';
 
-export const metadata = { title: 'Bể phốt và bể xử lý nước thải composite', description: 'Chọn bể phốt dân dụng hoặc module xử lý nước thải hợp khối bằng composite FRP theo số người dùng và lưu lượng nước thải.', alternates: { canonical: '/san-pham/be-phot-va-xu-ly-nuoc-thai' } };
+const seoTitle = 'Bể phốt và bể xử lý nước thải composite';
+const seoDescription = 'Chọn bể phốt dân dụng hoặc module xử lý nước thải hợp khối bằng composite FRP theo số người dùng và lưu lượng nước thải.';
+const seoPath = '/san-pham/be-phot-va-xu-ly-nuoc-thai';
+export const metadata = pageMetadata({ title: seoTitle, description: seoDescription, path: seoPath });
 
 // Trang nhóm không gán ảnh vì hai dòng này chưa có ảnh thật đã xác nhận. Phần hình là hoa văn, hình vẽ nét và số liệu lớn.
 export default async function WastewaterGroup() {
   const items = (await products()).filter(product => ['be-phot-composite', 'be-xu-ly-nuoc-thai'].includes(product.slug));
   const table = productGuidance('be-phot-composite').scale;
   const icons = { 'be-phot-composite': Home, 'be-xu-ly-nuoc-thai': Factory } as const;
+  const seoSchema = pageGraph({ path: seoPath, name: seoTitle, description: seoDescription, type: 'CollectionPage', crumbs: [{ name: 'Trang chủ', path: '/' }, { name: 'Sản phẩm', path: '/san-pham' }, { name: 'Bể phốt và xử lý nước thải', path: seoPath }], extra: [itemListSchema(items.map(item => ({ name: item.name, path: `/san-pham/${item.slug}` })))] });
   return <main id="main" className="public-page tp tp-group tp4">
+    <JsonLd data={seoSchema} />
     <Reveal/>
     <FlowHero tone="teal" crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Sản phẩm', href: '/san-pham' }, { label: 'Bể phốt và xử lý nước thải' }]}
       title="Chọn bể phốt và bể xử lý theo số người dùng"
